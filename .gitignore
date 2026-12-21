@@ -1,0 +1,8 @@
+﻿.venv/
+__pycache__/
+*.pyc
+data/zippto_night_owl_v1.1.zip
+data/raw/orders.csv
+data/raw/customers.csv
+data/raw/experiment_assignment.csv
+.streamlit/secrets.toml

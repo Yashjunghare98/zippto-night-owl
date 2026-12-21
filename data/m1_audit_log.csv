@@ -1,0 +1,7 @@
+issue,rows_affected,before_count,after_count,fix
+Mixed UTC/IST Timestamps (legacy_pos in UTC),102224,340249,340249,Converted legacy_pos UTC timestamps (+05:30) to IST before midnight window classification
+Inconsistent City Spellings (13 raw variants -> 4 canonical),102359,340249,340249,"Mapped variants (Bombay/mumbai->Mumbai, BLR/Bangalore->Bengaluru, Gurgaon->Gurugram, Hyd->Hyderabad)"
+Duplicate Order Rows (same order_id & status),3702,340249,336547,"Dropped duplicate rows keeping first occurrence on (order_id, status)"
+Test Orders (is_test == True),900,336547,335647,Filtered out all rows where is_test == True
+Refund Rows (negative GMV linked by order_id),10005,335647,335647,Retained as separate REFUNDED ledger rows; netted against DELIVERED GMV via order_id
+Cancelled Orders (status == CANCELLED),8661,335647,316981,Excluded from delivered order metrics per business definitions
