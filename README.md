@@ -3,6 +3,20 @@
 **India AI Open — Round 2 (Data Analyst - Gen AI Build)**  
 Author: **Yash Gajanan Junghare** | [Live Dashboard](https://zippto-night-owl-kwmzmt2yqqgwzwufwffa7f.streamlit.app)
 
+## 📸 Dashboard Preview
+
+### Unit Economics & KPI Overview (M2)
+![Unit Economics Dashboard](assets/screenshots/dashboard_overview.png)
+
+### Experiment Readout & Novelty Check (M4)
+![Experiment and Novelty Check](assets/screenshots/experiment_novelty.png)
+
+### 4-Week Demand Forecast & Halo Analysis (Bonus)
+![Forecast and Halo Bonus](assets/screenshots/forecast_halo.png)
+
+### M1 Data Quality & Pipeline Engine
+![Data Quality Audit](assets/screenshots/data_audit_m1.png)
+
 ## Key Findings (Since Launch: 28 Sep 2026)
 - **Delivered Orders (16 weeks):** `316,981` (cleaned from `340,249` raw rows)
 - **Night Order Share:** `16.89%` (`29,343` / `173,726`)
