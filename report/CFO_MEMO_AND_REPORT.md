@@ -1,7 +1,7 @@
 ﻿# Zippto Night Owl — Executive Report & 1-Page CFO Memo
 
 **Author:** Yash Gajanan Junghare | **India AI Open — Round 2 (Data Analyst - Build)**  
-**Live Dashboard:** [Live Dashboard](https://zippto-night-owl-kwmzmt2yqqgwzwufwffa7f.streamlit.app)
+**Dashboard:** [Open Live Dashboard](https://zippto-night-owl-kwmzmt2yqqgwzwufwffa7f.streamlit.app)
 
 ---
 
@@ -20,9 +20,9 @@
 3. **Free delivery works statistically, but subsidizes small baskets:** The free-delivery experiment lifted night orders per user by **+14.85%** (`0.7467` vs. `0.6501`, `t = 6.39, p = 1.66e-10`, 95% CI `[+0.0670, +0.1262]`). However, waiving the delivery fee on low-AOV baskets deepens per-order losses.
 
 ### Key Risks
-* **Night refund rate is 2.2× higher than day (`3.71%` vs. `1.66%`):** Missing/damaged items at night erode margin; fixing fulfillment quality is a fast win.
-* **Novelty vs. sustained lift:** Weekly experiment tracking is required to ensure the `+14.85%` lift persists past week 16 without ongoing subsidies.
-* **Zero-order store-nights:** Keeping low-volume stores open from 00:00–04:00 IST locks in `₹2,300/store/night` regardless of demand.
+- **Night refund rate is 2.2× higher than day (`3.71%` vs. `1.66%`):** Missing/damaged items at night erode margin; fixing fulfillment quality is a fast win.
+- **Novelty vs. sustained lift:** Weekly experiment tracking is required to ensure the `+14.85%` lift persists past week 16 without ongoing subsidies.
+- **Zero-order store-nights:** Keeping low-volume stores open from 00:00–04:00 IST locks in `₹2,300/store/night` regardless of demand.
 
 ---
 
@@ -46,6 +46,6 @@
 ---
 
 ## M7: AI Judgment
-* **Where AI helped:** Accelerated schema inspection, dark-mode Streamlit/Plotly dashboard scaffolding, and Welch's t-test + Holt-Winters forecast implementation.
-* **How I verified it:** Cross-checked every metric in Python (`notebooks/01_pipeline_and_answers.py`) against standalone SQL queries (`sql/answers_12_questions.sql`), audited row counts before and after every cleaning step in `data/m1_audit_log.csv`, and tested the live deployed dashboard in an incognito window.
-* **One place AI was wrong (and how I caught it):** On the initial dataset download step, the AI-suggested PowerShell URL returned a `404 Not Found` because the portal served the updated `v1.1` archive (`zippto_night_owl_v1.1.zip`). Additionally, naively grouping night store costs by `orders` would undercount fixed costs for store-nights with zero orders—explicitly checking `cost_sheet.json` ensured we calculated `16 stores × 56 nights × ₹2,300 = ₹2,060,800`.
+- **Where AI helped:** Accelerated schema inspection, Streamlit/Plotly dashboard scaffolding, and Welch's t-test + Holt-Winters forecast implementation.
+- **How I verified it:** Cross-checked every metric in Python (`notebooks/01_pipeline_and_answers.py`) against standalone SQL queries (`sql/answers_12_questions.sql`), audited row counts before and after every cleaning step in `data/m1_audit_log.csv`, and tested the live deployed dashboard in an incognito window.
+- **One place AI was wrong (and how I caught it):** On the initial dataset download step, the AI-suggested PowerShell URL returned a `404 Not Found` because the portal served the updated `v1.1` archive (`zippto_night_owl_v1.1.zip`). Additionally, naively grouping night store costs by `orders` would undercount fixed costs for store-nights with zero orders—explicitly checking `cost_sheet.json` ensured we calculated `16 stores × 56 nights × ₹2,300 = ₹2,060,800`.
