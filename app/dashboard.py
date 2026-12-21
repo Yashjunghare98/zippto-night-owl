@@ -14,67 +14,112 @@ def _img_to_b64(path_str: str) -> str:
     p = Path(path_str)
     return base64.b64encode(p.read_bytes()).decode() if p.exists() else ""
 
-# Clean sidebar header (theme toggle lives in Streamlit's top-right ⋮ menu)
+# Clean sidebar header (theme switcher stays solely in Streamlit's top-right ⋮ menu)
 st.sidebar.markdown("## 🦉 Zippto Night Owl")
 st.sidebar.caption("India AI Open • Round 2 Analytics")
 st.sidebar.markdown("---")
 
-# Automatically sync with Streamlit's top-right System / Light / Dark menu
-is_dark = getattr(st.context.theme, "type", "dark") != "light"
-bg_b64 = _img_to_b64("assets/bg_dark.png" if is_dark else "assets/bg_light.png")
+# Embed BOTH backgrounds once so switching Dark/Light in the top-right menu is instant
+bg_dark_b64 = _img_to_b64("assets/bg_dark.png")
+bg_light_b64 = _img_to_b64("assets/bg_light.png")
 
-if is_dark:
-    text_col = "#E2E8F0"
-    muted_col = "rgba(226, 232, 240, 0.72)"
-    card_bg = "rgba(15, 23, 42, 0.72)"
-    sidebar_bg = "rgba(7, 11, 20, 0.84)"
-    border_col = "rgba(59, 130, 246, 0.28)"
-    tag_bg = "rgba(59, 130, 246, 0.22)"
-    tag_border = "rgba(59, 130, 246, 0.65)"
-    tag_text = "#DBEAFE"
-    glow_1 = "rgba(79, 70, 229, 0.16)"
-    glow_2 = "rgba(14, 165, 233, 0.12)"
-    plotly_template = "plotly_dark"
-else:
-    text_col = "#0F172A"
-    muted_col = "rgba(15, 23, 42, 0.68)"
-    card_bg = "rgba(255, 255, 255, 0.80)"
-    sidebar_bg = "rgba(241, 245, 249, 0.88)"
-    border_col = "rgba(59, 130, 246, 0.26)"
-    tag_bg = "rgba(59, 130, 246, 0.14)"
-    tag_border = "rgba(37, 99, 235, 0.55)"
-    tag_text = "#1E3A8A"
-    glow_1 = "rgba(59, 130, 246, 0.10)"
-    glow_2 = "rgba(99, 102, 241, 0.08)"
-    plotly_template = "plotly_white"
+bg_dark_css = f'background-image: url("data:image/png;base64,{bg_dark_b64}");' if bg_dark_b64 else ""
+bg_light_css = f'background-image: url("data:image/png;base64,{bg_light_b64}");' if bg_light_b64 else ""
 
-bg_layer_css = f"""
+st.markdown(f"""
+<style>
+    /* Default CSS variables = LIGHT THEME (Ice Blue) */
+    :root {{
+        --bg-img-dark-opacity: 0;
+        --bg-img-light-opacity: 1;
+        --text-col: #0F172A;
+        --muted-col: rgba(15, 23, 42, 0.68);
+        --card-bg: rgba(255, 255, 255, 0.80);
+        --sidebar-bg: rgba(241, 245, 249, 0.88);
+        --border-col: rgba(59, 130, 246, 0.28);
+        --tag-bg: rgba(59, 130, 246, 0.16);
+        --tag-border: rgba(37, 99, 235, 0.55);
+        --tag-text: #1E3A8A;
+        --glow-1: rgba(59, 130, 246, 0.10);
+        --glow-2: rgba(99, 102, 241, 0.08);
+    }}
+
+    /* Automatically flip to DARK THEME (Midnight Blue) when user selects Dark in top-right menu */
+    @media (prefers-color-scheme: dark) {{
+        :root {{
+            --bg-img-dark-opacity: 1;
+            --bg-img-light-opacity: 0;
+            --text-col: #E2E8F0;
+            --muted-col: rgba(226, 232, 240, 0.72);
+            --card-bg: rgba(15, 23, 42, 0.72);
+            --sidebar-bg: rgba(7, 11, 20, 0.84);
+            --border-col: rgba(59, 130, 246, 0.28);
+            --tag-bg: rgba(59, 130, 246, 0.22);
+            --tag-border: rgba(59, 130, 246, 0.65);
+            --tag-text: #DBEAFE;
+            --glow-1: rgba(79, 70, 229, 0.16);
+            --glow-2: rgba(14, 165, 233, 0.12);
+        }}
+    }}
+
+    /* Also react immediately to Streamlit's top-right menu Light/Dark toggle */
+    html[data-theme="dark"], body[data-theme="dark"], .stApp[data-theme="dark"] {{
+        --bg-img-dark-opacity: 1;
+        --bg-img-light-opacity: 0;
+        --text-col: #E2E8F0;
+        --muted-col: rgba(226, 232, 240, 0.72);
+        --card-bg: rgba(15, 23, 42, 0.72);
+        --sidebar-bg: rgba(7, 11, 20, 0.84);
+        --border-col: rgba(59, 130, 246, 0.28);
+        --tag-bg: rgba(59, 130, 246, 0.22);
+        --tag-border: rgba(59, 130, 246, 0.65);
+        --tag-text: #DBEAFE;
+        --glow-1: rgba(79, 70, 229, 0.16);
+        --glow-2: rgba(14, 165, 233, 0.12);
+    }}
+    html[data-theme="light"], body[data-theme="light"], .stApp[data-theme="light"] {{
+        --bg-img-dark-opacity: 0;
+        --bg-img-light-opacity: 1;
+        --text-col: #0F172A;
+        --muted-col: rgba(15, 23, 42, 0.68);
+        --card-bg: rgba(255, 255, 255, 0.80);
+        --sidebar-bg: rgba(241, 245, 249, 0.88);
+        --border-col: rgba(59, 130, 246, 0.28);
+        --tag-bg: rgba(59, 130, 246, 0.16);
+        --tag-border: rgba(37, 99, 235, 0.55);
+        --tag-text: #1E3A8A;
+        --glow-1: rgba(59, 130, 246, 0.10);
+        --glow-2: rgba(99, 102, 241, 0.08);
+    }}
+
+    /* Dual animated background layers (crossfade smoothly on theme switch) */
     .stApp::before {{
         content: "";
         position: fixed;
         inset: -6%;
         z-index: -2;
-        background-image: url("data:image/png;base64,{bg_b64}");
+        {bg_dark_css}
         background-size: cover;
         background-position: center;
         background-repeat: no-repeat;
+        opacity: var(--bg-img-dark-opacity);
+        transition: opacity 0.35s ease;
         animation: driftBg 28s ease-in-out infinite alternate;
-        will-change: transform;
+        will-change: transform, opacity;
     }}
-""" if bg_b64 else ""
-
-st.markdown(f"""
-<style>
-    {bg_layer_css}
-
     .stApp::after {{
         content: "";
         position: fixed;
-        inset: 0;
-        z-index: -1;
-        background: radial-gradient(circle at 20% 20%, {glow_1}, transparent 45%),
-                    radial-gradient(circle at 80% 75%, {glow_2}, transparent 45%);
-        animation: glowPulse 12s ease-in-out infinite alternate;
+        inset: -6%;
+        z-index: -3;
+        {bg_light_css}
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        opacity: var(--bg-img-light-opacity);
+        transition: opacity 0.35s ease;
+        animation: driftBg 28s ease-in-out infinite alternate;
+        will-change: transform, opacity;
         pointer-events: none;
     }}
 
@@ -83,44 +128,40 @@ st.markdown(f"""
         50%  {{ transform: scale(1.06) translate(-12px, -8px); }}
         100% {{ transform: scale(1.08) translate(10px, 6px); }}
     }}
-    @keyframes glowPulse {{
-        0%   {{ opacity: 0.45; }}
-        100% {{ opacity: 0.9; }}
-    }}
 
     .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {{
         background: transparent !important;
-        color: {text_col} !important;
+        color: var(--text-col) !important;
     }}
 
-    /* Force blue sidebar, borders, and text contrast in both modes */
+    /* Frosted Glass Sidebar */
     [data-testid="stSidebar"] {{
         backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
-        background-color: {sidebar_bg} !important;
-        border-right: 1px solid {border_col} !important;
+        background-color: var(--sidebar-bg) !important;
+        border-right: 1px solid var(--border-col) !important;
     }}
     [data-testid="stSidebar"] * {{
-        color: {text_col} !important;
+        color: var(--text-col) !important;
     }}
 
-    /* Override Streamlit's default orange/red multiselect tags -> BLUE */
+    /* Override Streamlit's default red/orange multiselect tags -> BLUE */
     [data-testid="stSidebar"] [data-baseweb="tag"],
     span[data-baseweb="tag"] {{
-        background-color: {tag_bg} !important;
-        border: 1px solid {tag_border} !important;
-        color: {tag_text} !important;
+        background-color: var(--tag-bg) !important;
+        border: 1px solid var(--tag-border) !important;
+        color: var(--tag-text) !important;
         border-radius: 6px !important;
     }}
     [data-testid="stSidebar"] [data-baseweb="tag"] span,
     [data-testid="stSidebar"] [data-baseweb="tag"] svg,
     span[data-baseweb="tag"] span,
     span[data-baseweb="tag"] svg {{
-        color: {tag_text} !important;
-        fill: {tag_text} !important;
+        color: var(--tag-text) !important;
+        fill: var(--tag-text) !important;
     }}
 
-    /* Override orange radio button dot -> BLUE */
+    /* Override red/orange radio button dot -> BLUE */
     div[role="radiogroup"] label div[aria-checked="true"] > div:first-child {{
         background-color: #3B82F6 !important;
         border-color: #3B82F6 !important;
@@ -133,9 +174,9 @@ st.markdown(f"""
     .badge-row {{ display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }}
     .badge {{
         font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
-        border: 1px solid {border_col};
-        background-color: {card_bg};
-        color: {text_col};
+        border: 1px solid var(--border-col);
+        background-color: var(--card-bg);
+        color: var(--text-col);
         letter-spacing: 0.04em;
     }}
     .badge-live {{
@@ -153,8 +194,8 @@ st.markdown(f"""
     .kpi-card {{
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
-        background-color: {card_bg};
-        border: 1px solid {border_col};
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-col);
         border-top: 3px solid #3B82F6;
         border-radius: 12px;
         padding: 16px;
@@ -169,32 +210,32 @@ st.markdown(f"""
         border-color: rgba(16, 185, 129, 0.45);
     }}
     .kpi-label {{
-        font-size: 11px; font-weight: 600; color: {muted_col};
+        font-size: 11px; font-weight: 600; color: var(--muted-col);
         text-transform: uppercase; letter-spacing: 0.06em;
     }}
     .kpi-value {{
-        font-size: 22px; font-weight: 700; color: {text_col};
+        font-size: 22px; font-weight: 700; color: var(--text-col);
         margin-top: 6px; white-space: nowrap;
     }}
-    .kpi-sub {{ font-size: 11px; color: {muted_col}; margin-top: 4px; }}
+    .kpi-sub {{ font-size: 11px; color: var(--muted-col); margin-top: 4px; }}
     .kpi-neg {{ color: #EF4444; }}
     .kpi-pos {{ color: #10B981; }}
 
     /* Tab bar & frosted chart containers */
     div[data-baseweb="tab-list"] {{
-        border-bottom: 1px solid {border_col};
+        border-bottom: 1px solid var(--border-col);
         gap: 6px;
     }}
     div[data-baseweb="tab-list"] button p {{
-        color: {text_col} !important;
+        color: var(--text-col) !important;
     }}
     [data-testid="stPlotlyChart"], [data-testid="stDataFrame"] {{
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
-        border: 1px solid {border_col};
+        border: 1px solid var(--border-col);
         border-radius: 12px;
         padding: 10px;
-        background-color: {card_bg};
+        background-color: var(--card-bg);
     }}
 
     /* Pipeline stepper for M1 tab */
@@ -202,12 +243,12 @@ st.markdown(f"""
     .pipe-step {{
         flex: 1; min-width: 150px;
         backdrop-filter: blur(10px);
-        background-color: {card_bg};
-        border: 1px solid {border_col};
+        background-color: var(--card-bg);
+        border: 1px solid var(--border-col);
         border-radius: 10px; padding: 10px 12px;
     }}
-    .pipe-title {{ font-size: 12px; font-weight: 700; color: {text_col}; }}
-    .pipe-sub {{ font-size: 11px; color: {muted_col}; margin-top: 2px; }}
+    .pipe-title {{ font-size: 12px; font-weight: 700; color: var(--text-col); }}
+    .pipe-sub {{ font-size: 11px; color: var(--muted-col); margin-top: 2px; }}
 </style>
 """, unsafe_allow_html=True)
 
@@ -316,7 +357,7 @@ with tab1:
                 decreasing={"marker": {"color": "#EF4444"}},
                 totals={"marker": {"color": "#10B981" if cm_per_order >= 0 else "#F43F5E"}}
             ))
-            fig_wf.update_layout(template=plotly_template, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=380, margin=dict(t=20, b=20))
+            fig_wf.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=380, margin=dict(t=20, b=20))
             st.plotly_chart(fig_wf, width="stretch")
 
     with c2:
@@ -327,7 +368,7 @@ with tab1:
             labels={"hour_ist": "Hour (IST)", "var_margin": "Avg Variable Margin (₹)", "city_clean": "City"},
             color_discrete_sequence=["#3B82F6", "#6366F1", "#0EA5E9", "#14B8A6"]
         )
-        fig_bar.update_layout(template=plotly_template, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=380, margin=dict(t=20, b=20))
+        fig_bar.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=380, margin=dict(t=20, b=20))
         st.plotly_chart(fig_bar, width="stretch")
 
 with tab2:
@@ -340,7 +381,7 @@ with tab2:
         labels={"week_num": "Week Number", "order_id": "Night Orders", "experiment_group": "Group"},
         color_discrete_map={"free_delivery": "#10B981", "control": "#3B82F6"}
     )
-    fig_exp.update_layout(template=plotly_template, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=400, margin=dict(t=20, b=20))
+    fig_exp.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=400, margin=dict(t=20, b=20))
     st.plotly_chart(fig_exp, width="stretch")
 
 with tab3:
@@ -355,7 +396,7 @@ with tab3:
         fig_fc = go.Figure()
         fig_fc.add_trace(go.Scatter(x=daily.index, y=daily.values, name="Actual Night Orders", line=dict(color="#3B82F6", width=2.5)))
         fig_fc.add_trace(go.Scatter(x=fc.index, y=fc.values, name="28-Day Forecast", line=dict(color="#10B981", dash="dash", width=2.5)))
-        fig_fc.update_layout(template=plotly_template, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=380, margin=dict(t=20, b=20))
+        fig_fc.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=380, margin=dict(t=20, b=20))
         st.plotly_chart(fig_fc, width="stretch")
 
     with c2:
@@ -368,7 +409,7 @@ with tab3:
         halo["day_orders_per_user"] = halo["day_orders"] / halo["users"]
         fig_halo = px.bar(halo, x="user_type", y="day_orders_per_user", color="user_type", text_auto=".2f",
                           color_discrete_sequence=["#3B82F6", "#10B981"])
-        fig_halo.update_layout(template=plotly_template, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=380, margin=dict(t=20, b=20))
+        fig_halo.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=380, margin=dict(t=20, b=20))
         st.plotly_chart(fig_halo, width="stretch")
 
 with tab4:
