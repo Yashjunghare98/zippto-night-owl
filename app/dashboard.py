@@ -14,13 +14,12 @@ def _img_to_b64(path_str: str) -> str:
     p = Path(path_str)
     return base64.b64encode(p.read_bytes()).decode() if p.exists() else ""
 
-# Sidebar theme toggle so Dark & Light each get their own animated background & frosted glass
+# Clean sidebar header (Dashboard Theme toggle removed)
 st.sidebar.markdown("## 🦉 Zippto Night Owl")
 st.sidebar.caption("India AI Open • Round 2 Analytics")
-ui_mode = st.sidebar.radio("Dashboard Theme", ["🌙 Dark (Blue)", "☀️ Light (Ice Blue)"], horizontal=True)
-is_dark = ui_mode.startswith("🌙")
 st.sidebar.markdown("---")
 
+is_dark = True
 bg_b64 = _img_to_b64("assets/bg_dark.png" if is_dark else "assets/bg_light.png")
 
 if is_dark:
@@ -93,7 +92,7 @@ st.markdown(f"""
         color: {text_col} !important;
     }}
 
-    /* Force blue sidebar, borders, and text contrast in both modes */
+    /* Force blue sidebar, borders, and text contrast */
     [data-testid="stSidebar"] {{
         backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
@@ -205,12 +204,6 @@ st.markdown(f"""
     }}
     .pipe-title {{ font-size: 12px; font-weight: 700; color: {text_col}; }}
     .pipe-sub {{ font-size: 11px; color: {muted_col}; margin-top: 2px; }}
-
-    /* Hide Streamlit's built-in top-right menu (removes duplicate System/Light/Dark toggle) */
-    #MainMenu, [data-testid="stMainMenu"] {{
-        visibility: hidden;
-        display: none;
-    }}
 </style>
 """, unsafe_allow_html=True)
 
@@ -259,7 +252,7 @@ st.markdown("""
     <span class="badge badge-live">● ROUND 2 LIVE</span>
     <span class="badge badge-blue">IST Normalized (+05:30)</span>
     <span class="badge">316,981 Clean Orders</span>
-    <span class="badge">Dual-Theme Animated</span>
+    <span class="badge">Animated Theme</span>
 </div>
 """, unsafe_allow_html=True)
 
