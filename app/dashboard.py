@@ -182,6 +182,9 @@ st.markdown(f"""
         border-bottom: 1px solid {border_col};
         gap: 6px;
     }}
+    div[data-baseweb="tab-list"] button p {{
+        color: {text_col} !important;
+    }}
     [data-testid="stPlotlyChart"], [data-testid="stDataFrame"] {{
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
@@ -202,6 +205,12 @@ st.markdown(f"""
     }}
     .pipe-title {{ font-size: 12px; font-weight: 700; color: {text_col}; }}
     .pipe-sub {{ font-size: 11px; color: {muted_col}; margin-top: 2px; }}
+
+    /* Hide Streamlit's built-in top-right menu (removes duplicate System/Light/Dark toggle) */
+    #MainMenu, [data-testid="stMainMenu"] {{
+        visibility: hidden;
+        display: none;
+    }}
 </style>
 """, unsafe_allow_html=True)
 
