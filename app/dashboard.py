@@ -14,12 +14,13 @@ def _img_to_b64(path_str: str) -> str:
     p = Path(path_str)
     return base64.b64encode(p.read_bytes()).decode() if p.exists() else ""
 
-# Clean sidebar header (Dashboard Theme toggle removed)
+# Clean sidebar header (theme toggle lives in Streamlit's top-right ⋮ menu)
 st.sidebar.markdown("## 🦉 Zippto Night Owl")
 st.sidebar.caption("India AI Open • Round 2 Analytics")
 st.sidebar.markdown("---")
 
-is_dark = True
+# Automatically sync with Streamlit's top-right System / Light / Dark menu
+is_dark = getattr(st.context.theme, "type", "dark") != "light"
 bg_b64 = _img_to_b64("assets/bg_dark.png" if is_dark else "assets/bg_light.png")
 
 if is_dark:
@@ -92,7 +93,7 @@ st.markdown(f"""
         color: {text_col} !important;
     }}
 
-    /* Force blue sidebar, borders, and text contrast */
+    /* Force blue sidebar, borders, and text contrast in both modes */
     [data-testid="stSidebar"] {{
         backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
@@ -104,12 +105,15 @@ st.markdown(f"""
     }}
 
     /* Override Streamlit's default orange/red multiselect tags -> BLUE */
+    [data-testid="stSidebar"] [data-baseweb="tag"],
     span[data-baseweb="tag"] {{
         background-color: {tag_bg} !important;
         border: 1px solid {tag_border} !important;
         color: {tag_text} !important;
         border-radius: 6px !important;
     }}
+    [data-testid="stSidebar"] [data-baseweb="tag"] span,
+    [data-testid="stSidebar"] [data-baseweb="tag"] svg,
     span[data-baseweb="tag"] span,
     span[data-baseweb="tag"] svg {{
         color: {tag_text} !important;
