@@ -137,29 +137,39 @@ st.markdown(f"""
         color: var(--text-col) !important;
     }}
 
-    /* Override Streamlit's default red/orange multiselect tags -> BLUE */
+    /* Force BLUE on all multiselect tags (City, Experiment Group) in BOTH themes */
     [data-testid="stSidebar"] [data-baseweb="tag"],
+    [data-testid="stMultiSelect"] [data-baseweb="tag"],
     span[data-baseweb="tag"] {{
         background-color: var(--tag-bg) !important;
         border: 1px solid var(--tag-border) !important;
         color: var(--tag-text) !important;
         border-radius: 6px !important;
     }}
-    [data-testid="stSidebar"] [data-baseweb="tag"] span,
-    [data-testid="stSidebar"] [data-baseweb="tag"] svg,
-    span[data-baseweb="tag"] span,
-    span[data-baseweb="tag"] svg {{
+    [data-testid="stSidebar"] [data-baseweb="tag"] *,
+    span[data-baseweb="tag"] * {{
         color: var(--tag-text) !important;
         fill: var(--tag-text) !important;
     }}
 
-    /* Override red/orange radio button dot -> BLUE */
-    div[role="radiogroup"] label div[aria-checked="true"] > div:first-child {{
+    /* Force BLUE on all radio button bullets (Time Window, Hour Band) in BOTH themes */
+    [data-testid="stRadio"] div[role="radiogroup"] label > div:first-child {{
+        border-color: var(--tag-border) !important;
+    }}
+    [data-testid="stRadio"] div[role="radiogroup"] label[data-baseweb="radio"] > div:first-child > div {{
+        background-color: #3B82F6 !important;
+    }}
+    [data-testid="stRadio"] input[type="radio"]:checked + div {{
         background-color: #3B82F6 !important;
         border-color: #3B82F6 !important;
     }}
-    [data-testid="stSidebar"] input[type="radio"]:checked {{
-        accent-color: #3B82F6 !important;
+    div[data-baseweb="radio"] > div:first-child {{
+        border-color: rgba(59, 130, 246, 0.55) !important;
+    }}
+    div[data-baseweb="radio"][aria-checked="true"] > div:first-child,
+    label:has(input[type="radio"]:checked) > div:first-child {{
+        background-color: #3B82F6 !important;
+        border-color: #3B82F6 !important;
     }}
 
     /* Header status pills */
