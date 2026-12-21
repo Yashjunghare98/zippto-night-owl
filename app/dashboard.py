@@ -8,6 +8,75 @@ from statsmodels.tsa.holtwinters import ExponentialSmoothing
 
 st.set_page_config(page_title="Zippto Night Owl | Round 2", page_icon="🦉", layout="wide")
 
+import base64
+from pathlib import Path
+
+def apply_animated_background(image_path: str = "assets/bg_dark.png"):
+    img_file = Path(image_path)
+    if not img_file.exists():
+        return
+    b64 = base64.b64encode(img_file.read_bytes()).decode()
+
+    st.markdown(f"""
+    <style>
+        /* Animated drifting background layer */
+        .stApp::before {{
+            content: "";
+            position: fixed;
+            inset: -6%;
+            z-index: -2;
+            background-image: url("data:image/png;base64,{b64}");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            animation: driftBg 28s ease-in-out infinite alternate;
+            will-change: transform;
+        }}
+
+        /* Subtle ambient breathing glow overlay */
+        .stApp::after {{
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: radial-gradient(circle at 20% 20%, rgba(79, 70, 229, 0.16), transparent 45%),
+                        radial-gradient(circle at 80% 75%, rgba(14, 165, 233, 0.12), transparent 45%);
+            animation: glowPulse 12s ease-in-out infinite alternate;
+            pointer-events: none;
+        }}
+
+        @keyframes driftBg {{
+            0%   {{ transform: scale(1.0) translate(0px, 0px); }}
+            50%  {{ transform: scale(1.06) translate(-12px, -8px); }}
+            100% {{ transform: scale(1.08) translate(10px, 6px); }}
+        }}
+
+        @keyframes glowPulse {{
+            0%   {{ opacity: 0.45; }}
+            100% {{ opacity: 0.9; }}
+        }}
+
+        /* Make main canvas transparent so the animated background shows through */
+        .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {{
+            background: transparent !important;
+        }}
+
+        /* Frosted glass effect on KPI cards & chart containers */
+        .kpi-card, [data-testid="stPlotlyChart"], [data-testid="stDataFrame"] {{
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            background-color: rgba(15, 23, 42, 0.68) !important;
+        }}
+        [data-testid="stSidebar"] {{
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            background-color: rgba(7, 11, 20, 0.82) !important;
+        }}
+    </style>
+    """, unsafe_allow_html=True)
+
+apply_animated_background()
+
 # Adaptive Midnight-Blue & Light-Mode CSS
 st.markdown("""
 <style>
