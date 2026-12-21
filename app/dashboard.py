@@ -6,6 +6,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+import streamlit.components.v1 as components
 from statsmodels.tsa.holtwinters import ExponentialSmoothing
 
 st.set_page_config(page_title="Zippto Night Owl | Round 2", page_icon="🦉", layout="wide")
@@ -26,44 +27,33 @@ bg_light_b64 = _img_to_b64("assets/bg_light.png")
 bg_dark_css = f'background-image: url("data:image/png;base64,{bg_dark_b64}");' if bg_dark_b64 else ""
 bg_light_css = f'background-image: url("data:image/png;base64,{bg_light_b64}");' if bg_light_b64 else ""
 
+# Real-time watcher: reads Streamlit's actual computed theme background (even without Python rerun)
+components.html("""
+<script>
+(function() {
+    const doc = window.parent.document;
+    function syncTheme() {
+        const app = doc.querySelector('[data-testid="stAppViewContainer"]');
+        if (!app) return;
+        const bg = window.parent.getComputedStyle(doc.body).backgroundColor;
+        const match = bg.match(/\\d+/g);
+        if (!match) return;
+        const brightness = (parseInt(match[0]) * 299 + parseInt(match[1]) * 587 + parseInt(match[2]) * 114) / 1000;
+        const mode = brightness < 128 ? 'dark' : 'light';
+        doc.documentElement.setAttribute('data-zippto-theme', mode);
+    }
+    syncTheme();
+    const obs = new MutationObserver(syncTheme);
+    obs.observe(doc.documentElement, { attributes: true, subtree: true, attributeFilter: ['style', 'class'] });
+    setInterval(syncTheme, 400);
+})();
+</script>
+""", height=0, width=0)
+
 st.markdown(f"""
 <style>
-    /* Default CSS variables = LIGHT THEME (Ice Blue) */
-    :root {{
-        --bg-img-dark-opacity: 0;
-        --bg-img-light-opacity: 1;
-        --text-col: #0F172A;
-        --muted-col: rgba(15, 23, 42, 0.68);
-        --card-bg: rgba(255, 255, 255, 0.80);
-        --sidebar-bg: rgba(241, 245, 249, 0.88);
-        --border-col: rgba(59, 130, 246, 0.28);
-        --tag-bg: rgba(59, 130, 246, 0.16);
-        --tag-border: rgba(37, 99, 235, 0.55);
-        --tag-text: #1E3A8A;
-        --glow-1: rgba(59, 130, 246, 0.10);
-        --glow-2: rgba(99, 102, 241, 0.08);
-    }}
-
-    /* Automatically flip to DARK THEME (Midnight Blue) when user selects Dark in top-right menu */
-    @media (prefers-color-scheme: dark) {{
-        :root {{
-            --bg-img-dark-opacity: 1;
-            --bg-img-light-opacity: 0;
-            --text-col: #E2E8F0;
-            --muted-col: rgba(226, 232, 240, 0.72);
-            --card-bg: rgba(15, 23, 42, 0.72);
-            --sidebar-bg: rgba(7, 11, 20, 0.84);
-            --border-col: rgba(59, 130, 246, 0.28);
-            --tag-bg: rgba(59, 130, 246, 0.22);
-            --tag-border: rgba(59, 130, 246, 0.65);
-            --tag-text: #DBEAFE;
-            --glow-1: rgba(79, 70, 229, 0.16);
-            --glow-2: rgba(14, 165, 233, 0.12);
-        }}
-    }}
-
-    /* Also react immediately to Streamlit's top-right menu Light/Dark toggle */
-    html[data-theme="dark"], body[data-theme="dark"], .stApp[data-theme="dark"] {{
+    /* Default CSS variables = DARK THEME (Midnight Blue) */
+    :root, html[data-zippto-theme="dark"] {{
         --bg-img-dark-opacity: 1;
         --bg-img-light-opacity: 0;
         --text-col: #E2E8F0;
@@ -77,7 +67,9 @@ st.markdown(f"""
         --glow-1: rgba(79, 70, 229, 0.16);
         --glow-2: rgba(14, 165, 233, 0.12);
     }}
-    html[data-theme="light"], body[data-theme="light"], .stApp[data-theme="light"] {{
+
+    /* Flip immediately when watcher detects Streamlit Light theme */
+    html[data-zippto-theme="light"] {{
         --bg-img-dark-opacity: 0;
         --bg-img-light-opacity: 1;
         --text-col: #0F172A;
