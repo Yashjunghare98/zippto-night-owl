@@ -11,17 +11,47 @@ st.set_page_config(page_title="Zippto Night Owl | Round 2", page_icon="🦉", la
 # Custom Dark-Mode Theme CSS
 st.markdown("""
 <style>
+    /* Clean sidebar border & spacing */
+    [data-testid="stSidebar"] {
+        border-right: 1px solid rgba(59, 130, 246, 0.25);
+    }
+    /* Crisp KPI cards with blue top accent — works in BOTH Dark & Light mode */
     .kpi-card {
         background-color: var(--secondary-background-color);
-        border: 1px solid rgba(148, 163, 184, 0.25);
+        border: 1px solid rgba(100, 116, 139, 0.35);
+        border-top: 3px solid #3B82F6;
         border-radius: 12px;
         padding: 16px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
     }
-    .kpi-label { font-size: 12px; opacity: 0.75; text-transform: uppercase; letter-spacing: 0.05em; }
-    .kpi-value { font-size: 22px; font-weight: 700; color: var(--text-color); margin-top: 4px; white-space: nowrap; }
+    .kpi-label {
+        font-size: 11px;
+        font-weight: 600;
+        opacity: 0.78;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+    .kpi-value {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--text-color);
+        margin-top: 6px;
+        white-space: nowrap;
+    }
     .kpi-neg { color: #EF4444; }
     .kpi-pos { color: #10B981; }
+
+    /* Section divider border under tabs */
+    div[data-baseweb="tab-list"] {
+        border-bottom: 1px solid rgba(100, 116, 139, 0.35);
+        gap: 8px;
+    }
+    /* Crisp border around every chart container */
+    [data-testid="stPlotlyChart"], [data-testid="stDataFrame"] {
+        border: 1px solid rgba(100, 116, 139, 0.28);
+        border-radius: 12px;
+        padding: 8px;
+    }
 </style>
 """, unsafe_allow_html=True)
 
