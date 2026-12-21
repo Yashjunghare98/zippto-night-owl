@@ -1,7 +1,7 @@
 ﻿# Zippto Night Owl: Are Late-Night Orders Making or Losing Money?
 
 **India AI Open — Round 2 (Data Analyst - Gen AI Build)**  
-Author: **Yash Gajanan Junghare** | Live Dashboard: *(updating on Streamlit Cloud)*
+Author: **Yash Gajanan Junghare** | Live Dashboard: [Live Dashboard](https://zippto-night-owl-kwmzmt2yqqgwzwufwffa7f.streamlit.app)
 
 ## Key Findings (Since Launch: 28 Sep 2026)
 - **Delivered Orders (16 weeks):** `316,981` (cleaned from `340,249` raw rows)

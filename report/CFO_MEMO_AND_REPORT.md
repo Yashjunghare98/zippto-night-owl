@@ -1,7 +1,7 @@
 ﻿# Zippto Night Owl — Executive Report & 1-Page CFO Memo
 
 **Author:** Yash Gajanan Junghare | **India AI Open — Round 2 (Data Analyst - Build)**  
-**Live Dashboard:** *(paste your live Streamlit Cloud URL here)*
+**Live Dashboard:** [Live Dashboard](https://zippto-night-owl-kwmzmt2yqqgwzwufwffa7f.streamlit.app)
 
 ---
 
