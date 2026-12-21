@@ -1,4 +1,6 @@
-﻿import json
+﻿import base64
+import json
+from pathlib import Path
 import numpy as np
 import pandas as pd
 import plotly.express as px
@@ -8,162 +10,198 @@ from statsmodels.tsa.holtwinters import ExponentialSmoothing
 
 st.set_page_config(page_title="Zippto Night Owl | Round 2", page_icon="🦉", layout="wide")
 
-import base64
-from pathlib import Path
+def _img_to_b64(path_str: str) -> str:
+    p = Path(path_str)
+    return base64.b64encode(p.read_bytes()).decode() if p.exists() else ""
 
-def apply_animated_background(image_path: str = "assets/bg_dark.png"):
-    img_file = Path(image_path)
-    if not img_file.exists():
-        return
-    b64 = base64.b64encode(img_file.read_bytes()).decode()
+# Sidebar theme toggle so Dark & Light each get their own animated background & frosted glass
+st.sidebar.markdown("## 🦉 Zippto Night Owl")
+st.sidebar.caption("India AI Open • Round 2 Analytics")
+ui_mode = st.sidebar.radio("Dashboard Theme", ["🌙 Dark (Blue)", "☀️ Light (Ice Blue)"], horizontal=True)
+is_dark = ui_mode.startswith("🌙")
+st.sidebar.markdown("---")
 
-    st.markdown(f"""
-    <style>
-        /* Animated drifting background layer */
-        .stApp::before {{
-            content: "";
-            position: fixed;
-            inset: -6%;
-            z-index: -2;
-            background-image: url("data:image/png;base64,{b64}");
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            animation: driftBg 28s ease-in-out infinite alternate;
-            will-change: transform;
-        }}
+bg_b64 = _img_to_b64("assets/bg_dark.png" if is_dark else "assets/bg_light.png")
 
-        /* Subtle ambient breathing glow overlay */
-        .stApp::after {{
-            content: "";
-            position: fixed;
-            inset: 0;
-            z-index: -1;
-            background: radial-gradient(circle at 20% 20%, rgba(79, 70, 229, 0.16), transparent 45%),
-                        radial-gradient(circle at 80% 75%, rgba(14, 165, 233, 0.12), transparent 45%);
-            animation: glowPulse 12s ease-in-out infinite alternate;
-            pointer-events: none;
-        }}
+if is_dark:
+    text_col = "#E2E8F0"
+    muted_col = "rgba(226, 232, 240, 0.72)"
+    card_bg = "rgba(15, 23, 42, 0.72)"
+    sidebar_bg = "rgba(7, 11, 20, 0.84)"
+    border_col = "rgba(59, 130, 246, 0.28)"
+    tag_bg = "rgba(59, 130, 246, 0.22)"
+    tag_border = "rgba(59, 130, 246, 0.65)"
+    tag_text = "#DBEAFE"
+    glow_1 = "rgba(79, 70, 229, 0.16)"
+    glow_2 = "rgba(14, 165, 233, 0.12)"
+    plotly_template = "plotly_dark"
+else:
+    text_col = "#0F172A"
+    muted_col = "rgba(15, 23, 42, 0.68)"
+    card_bg = "rgba(255, 255, 255, 0.80)"
+    sidebar_bg = "rgba(241, 245, 249, 0.88)"
+    border_col = "rgba(59, 130, 246, 0.26)"
+    tag_bg = "rgba(59, 130, 246, 0.14)"
+    tag_border = "rgba(37, 99, 235, 0.55)"
+    tag_text = "#1E3A8A"
+    glow_1 = "rgba(59, 130, 246, 0.10)"
+    glow_2 = "rgba(99, 102, 241, 0.08)"
+    plotly_template = "plotly_white"
 
-        @keyframes driftBg {{
-            0%   {{ transform: scale(1.0) translate(0px, 0px); }}
-            50%  {{ transform: scale(1.06) translate(-12px, -8px); }}
-            100% {{ transform: scale(1.08) translate(10px, 6px); }}
-        }}
+bg_layer_css = f"""
+    .stApp::before {{
+        content: "";
+        position: fixed;
+        inset: -6%;
+        z-index: -2;
+        background-image: url("data:image/png;base64,{bg_b64}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        animation: driftBg 28s ease-in-out infinite alternate;
+        will-change: transform;
+    }}
+""" if bg_b64 else ""
 
-        @keyframes glowPulse {{
-            0%   {{ opacity: 0.45; }}
-            100% {{ opacity: 0.9; }}
-        }}
-
-        /* Make main canvas transparent so the animated background shows through */
-        .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {{
-            background: transparent !important;
-        }}
-
-        /* Frosted glass effect on KPI cards & chart containers */
-        .kpi-card, [data-testid="stPlotlyChart"], [data-testid="stDataFrame"] {{
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            background-color: rgba(15, 23, 42, 0.68) !important;
-        }}
-        [data-testid="stSidebar"] {{
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            background-color: rgba(7, 11, 20, 0.82) !important;
-        }}
-    </style>
-    """, unsafe_allow_html=True)
-
-apply_animated_background()
-
-# Adaptive Midnight-Blue & Light-Mode CSS
-st.markdown("""
+st.markdown(f"""
 <style>
-    /* Sidebar border */
-    [data-testid="stSidebar"] {
-        border-right: 1px solid rgba(99, 102, 241, 0.25);
-    }
+    {bg_layer_css}
 
-    /* Replace bright red multiselect pills with sleek indigo tags */
-    span[data-baseweb="tag"] {
-        background-color: rgba(79, 70, 229, 0.18) !important;
-        border: 1px solid rgba(99, 102, 241, 0.55) !important;
-        color: var(--text-color) !important;
+    .stApp::after {{
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background: radial-gradient(circle at 20% 20%, {glow_1}, transparent 45%),
+                    radial-gradient(circle at 80% 75%, {glow_2}, transparent 45%);
+        animation: glowPulse 12s ease-in-out infinite alternate;
+        pointer-events: none;
+    }}
+
+    @keyframes driftBg {{
+        0%   {{ transform: scale(1.0) translate(0px, 0px); }}
+        50%  {{ transform: scale(1.06) translate(-12px, -8px); }}
+        100% {{ transform: scale(1.08) translate(10px, 6px); }}
+    }}
+    @keyframes glowPulse {{
+        0%   {{ opacity: 0.45; }}
+        100% {{ opacity: 0.9; }}
+    }}
+
+    .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {{
+        background: transparent !important;
+        color: {text_col} !important;
+    }}
+
+    /* Force blue sidebar, borders, and text contrast in both modes */
+    [data-testid="stSidebar"] {{
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        background-color: {sidebar_bg} !important;
+        border-right: 1px solid {border_col} !important;
+    }}
+    [data-testid="stSidebar"] * {{
+        color: {text_col} !important;
+    }}
+
+    /* Override Streamlit's default orange/red multiselect tags -> BLUE */
+    span[data-baseweb="tag"] {{
+        background-color: {tag_bg} !important;
+        border: 1px solid {tag_border} !important;
+        color: {tag_text} !important;
         border-radius: 6px !important;
-    }
+    }}
+    span[data-baseweb="tag"] span,
+    span[data-baseweb="tag"] svg {{
+        color: {tag_text} !important;
+        fill: {tag_text} !important;
+    }}
+
+    /* Override orange radio button dot -> BLUE */
+    div[role="radiogroup"] label div[aria-checked="true"] > div:first-child {{
+        background-color: #3B82F6 !important;
+        border-color: #3B82F6 !important;
+    }}
+    [data-testid="stSidebar"] input[type="radio"]:checked {{
+        accent-color: #3B82F6 !important;
+    }}
 
     /* Header status pills */
-    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
-    .badge {
+    .badge-row {{ display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }}
+    .badge {{
         font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 999px;
-        border: 1px solid rgba(100, 116, 139, 0.35);
-        background-color: var(--secondary-background-color);
-        color: var(--text-color);
+        border: 1px solid {border_col};
+        background-color: {card_bg};
+        color: {text_col};
         letter-spacing: 0.04em;
-    }
-    .badge-live {
-        border-color: rgba(16, 185, 129, 0.6);
+    }}
+    .badge-live {{
+        border-color: rgba(16, 185, 129, 0.65);
         color: #10B981;
         background-color: rgba(16, 185, 129, 0.12);
-    }
-    .badge-blue {
-        border-color: rgba(59, 130, 246, 0.55);
-        color: #60A5FA;
-        background-color: rgba(59, 130, 246, 0.1);
-    }
+    }}
+    .badge-blue {{
+        border-color: rgba(59, 130, 246, 0.6);
+        color: #3B82F6;
+        background-color: rgba(59, 130, 246, 0.12);
+    }}
 
-    /* Crisp KPI Cards */
-    .kpi-card {
-        background-color: var(--secondary-background-color);
-        border: 1px solid rgba(100, 116, 139, 0.3);
-        border-top: 3px solid #4F46E5;
+    /* Frosted Glass KPI Cards */
+    .kpi-card {{
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        background-color: {card_bg};
+        border: 1px solid {border_col};
+        border-top: 3px solid #3B82F6;
         border-radius: 12px;
         padding: 16px;
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-    }
-    .kpi-card-neg {
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.10);
+    }}
+    .kpi-card-neg {{
         border-top: 3px solid #EF4444;
         border-color: rgba(239, 68, 68, 0.45);
-    }
-    .kpi-card-pos {
+    }}
+    .kpi-card-pos {{
         border-top: 3px solid #10B981;
-        border-color: rgba(16, 185, 129, 0.4);
-    }
-    .kpi-label {
-        font-size: 11px; font-weight: 600; opacity: 0.72;
+        border-color: rgba(16, 185, 129, 0.45);
+    }}
+    .kpi-label {{
+        font-size: 11px; font-weight: 600; color: {muted_col};
         text-transform: uppercase; letter-spacing: 0.06em;
-    }
-    .kpi-value {
-        font-size: 22px; font-weight: 700; color: var(--text-color);
+    }}
+    .kpi-value {{
+        font-size: 22px; font-weight: 700; color: {text_col};
         margin-top: 6px; white-space: nowrap;
-    }
-    .kpi-sub { font-size: 11px; opacity: 0.68; margin-top: 4px; }
-    .kpi-neg { color: #F87171; }
-    .kpi-pos { color: #34D399; }
+    }}
+    .kpi-sub {{ font-size: 11px; color: {muted_col}; margin-top: 4px; }}
+    .kpi-neg {{ color: #EF4444; }}
+    .kpi-pos {{ color: #10B981; }}
 
-    /* Tab bar & chart containers */
-    div[data-baseweb="tab-list"] {
-        border-bottom: 1px solid rgba(100, 116, 139, 0.3);
+    /* Tab bar & frosted chart containers */
+    div[data-baseweb="tab-list"] {{
+        border-bottom: 1px solid {border_col};
         gap: 6px;
-    }
-    [data-testid="stPlotlyChart"], [data-testid="stDataFrame"] {
-        border: 1px solid rgba(100, 116, 139, 0.25);
+    }}
+    [data-testid="stPlotlyChart"], [data-testid="stDataFrame"] {{
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid {border_col};
         border-radius: 12px;
         padding: 10px;
-        background-color: var(--secondary-background-color);
-    }
+        background-color: {card_bg};
+    }}
 
     /* Pipeline stepper for M1 tab */
-    .pipeline-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 18px 0; }
-    .pipe-step {
+    .pipeline-row {{ display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 18px 0; }}
+    .pipe-step {{
         flex: 1; min-width: 150px;
-        background-color: var(--secondary-background-color);
-        border: 1px solid rgba(99, 102, 241, 0.35);
+        backdrop-filter: blur(10px);
+        background-color: {card_bg};
+        border: 1px solid {border_col};
         border-radius: 10px; padding: 10px 12px;
-    }
-    .pipe-title { font-size: 12px; font-weight: 700; color: var(--text-color); }
-    .pipe-sub { font-size: 11px; opacity: 0.7; margin-top: 2px; }
+    }}
+    .pipe-title {{ font-size: 12px; font-weight: 700; color: {text_col}; }}
+    .pipe-sub {{ font-size: 11px; color: {muted_col}; margin-top: 2px; }}
 </style>
 """, unsafe_allow_html=True)
 
@@ -183,11 +221,7 @@ def load_data():
 
 orders, stores, audit, cost_sheet = load_data()
 
-# Sidebar
-st.sidebar.markdown("## 🦉 Zippto Night Owl")
-st.sidebar.caption("India AI Open • Round 2 Analytics")
-st.sidebar.markdown("---")
-
+# Sidebar filters
 cities = sorted(orders["city_clean"].dropna().unique())
 sel_cities = st.sidebar.multiselect("City", cities, default=cities)
 window_mode = st.sidebar.radio("Time Window", ["Since Launch (W9–W16)", "All 16 Weeks (W1–W16)"])
@@ -209,14 +243,14 @@ if hour_filter.startswith("Night"):
 elif hour_filter.startswith("Day"):
     df = df[~df["is_night"]]
 
-# Header with status badges
+# Header
 st.markdown("# 🦉 Zippto Night Owl: Late-Night Unit Economics & Experiment Readout")
 st.markdown("""
 <div class="badge-row">
     <span class="badge badge-live">● ROUND 2 LIVE</span>
     <span class="badge badge-blue">IST Normalized (+05:30)</span>
     <span class="badge">316,981 Clean Orders</span>
-    <span class="badge">Incognito Ready</span>
+    <span class="badge">Dual-Theme Animated</span>
 </div>
 """, unsafe_allow_html=True)
 
@@ -276,7 +310,7 @@ with tab1:
                 decreasing={"marker": {"color": "#EF4444"}},
                 totals={"marker": {"color": "#10B981" if cm_per_order >= 0 else "#F43F5E"}}
             ))
-            fig_wf.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=380, margin=dict(t=20, b=20))
+            fig_wf.update_layout(template=plotly_template, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=380, margin=dict(t=20, b=20))
             st.plotly_chart(fig_wf, width="stretch")
 
     with c2:
@@ -285,9 +319,9 @@ with tab1:
         fig_bar = px.bar(
             hm, x="hour_ist", y="var_margin", color="city_clean", barmode="group",
             labels={"hour_ist": "Hour (IST)", "var_margin": "Avg Variable Margin (₹)", "city_clean": "City"},
-            color_discrete_sequence=["#6366F1", "#F43F5E", "#A855F7", "#14B8A6"]
+            color_discrete_sequence=["#3B82F6", "#6366F1", "#0EA5E9", "#14B8A6"]
         )
-        fig_bar.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=380, margin=dict(t=20, b=20))
+        fig_bar.update_layout(template=plotly_template, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=380, margin=dict(t=20, b=20))
         st.plotly_chart(fig_bar, width="stretch")
 
 with tab2:
@@ -298,9 +332,9 @@ with tab2:
     fig_exp = px.line(
         weekly_exp, x="week_num", y="order_id", color="experiment_group", markers=True,
         labels={"week_num": "Week Number", "order_id": "Night Orders", "experiment_group": "Group"},
-        color_discrete_map={"free_delivery": "#10B981", "control": "#6366F1"}
+        color_discrete_map={"free_delivery": "#10B981", "control": "#3B82F6"}
     )
-    fig_exp.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=400, margin=dict(t=20, b=20))
+    fig_exp.update_layout(template=plotly_template, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=400, margin=dict(t=20, b=20))
     st.plotly_chart(fig_exp, width="stretch")
 
 with tab3:
@@ -313,9 +347,9 @@ with tab3:
         model = ExponentialSmoothing(daily, trend="add", seasonal="add", seasonal_periods=7).fit()
         fc = model.forecast(28)
         fig_fc = go.Figure()
-        fig_fc.add_trace(go.Scatter(x=daily.index, y=daily.values, name="Actual Night Orders", line=dict(color="#6366F1", width=2.5)))
+        fig_fc.add_trace(go.Scatter(x=daily.index, y=daily.values, name="Actual Night Orders", line=dict(color="#3B82F6", width=2.5)))
         fig_fc.add_trace(go.Scatter(x=fc.index, y=fc.values, name="28-Day Forecast", line=dict(color="#10B981", dash="dash", width=2.5)))
-        fig_fc.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=380, margin=dict(t=20, b=20))
+        fig_fc.update_layout(template=plotly_template, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=380, margin=dict(t=20, b=20))
         st.plotly_chart(fig_fc, width="stretch")
 
     with c2:
@@ -327,8 +361,8 @@ with tab3:
         halo = day_only.groupby("user_type").agg(users=("customer_id", "nunique"), day_orders=("order_id", "nunique")).reset_index()
         halo["day_orders_per_user"] = halo["day_orders"] / halo["users"]
         fig_halo = px.bar(halo, x="user_type", y="day_orders_per_user", color="user_type", text_auto=".2f",
-                          color_discrete_sequence=["#6366F1", "#10B981"])
-        fig_halo.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=380, margin=dict(t=20, b=20))
+                          color_discrete_sequence=["#3B82F6", "#10B981"])
+        fig_halo.update_layout(template=plotly_template, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=380, margin=dict(t=20, b=20))
         st.plotly_chart(fig_halo, width="stretch")
 
 with tab4:
@@ -360,15 +394,3 @@ with tab5:
     """, unsafe_allow_html=True)
 
     st.dataframe(audit, width="stretch", hide_index=True)
-
-    st.markdown("#### Live SQL Preview — M2 Contribution Margin")
-    st.code("""SELECT
-    CASE WHEN is_night THEN 'Night (00:00-04:00 IST)' ELSE 'Day (04:00-24:00 IST)' END AS period,
-    COUNT(*) AS orders,
-    ROUND(
-        CASE WHEN is_night THEN (SUM((0.22 * (gmv - discount) + delivery_fee) - rider_cost_per_order - 7.0) - (16 * 56 * 2300.0)) / COUNT(*)
-             ELSE AVG((0.22 * (gmv - discount) + delivery_fee) - rider_cost_per_order - 7.0) END, 2
-    ) AS contribution_margin_per_order_inr
-FROM orders_cleaned
-WHERE since_launch = TRUE AND status = 'DELIVERED'
-GROUP BY is_night;""", language="sql")
