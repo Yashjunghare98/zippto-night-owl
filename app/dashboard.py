@@ -11,19 +11,17 @@ st.set_page_config(page_title="Zippto Night Owl | Round 2", page_icon="🦉", la
 # Custom Dark-Mode Theme CSS
 st.markdown("""
 <style>
-    .stApp { background-color: #0B0F19; color: #E2E8F0; }
-    [data-testid="stSidebar"] { background-color: #111827; border-right: 1px solid #1F2937; }
     .kpi-card {
-        background: linear-gradient(145deg, #131B2E, #0F172A);
-        border: 1px solid #1E293B;
+        background-color: var(--secondary-background-color);
+        border: 1px solid rgba(148, 163, 184, 0.25);
         border-radius: 12px;
         padding: 16px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
     }
-    .kpi-label { font-size: 12px; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.05em; }
-    .kpi-value { font-size: 24px; font-weight: 700; color: #F8FAFC; margin-top: 4px; }
-    .kpi-neg { color: #F87171; }
-    .kpi-pos { color: #34D399; }
+    .kpi-label { font-size: 12px; opacity: 0.75; text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-value { font-size: 22px; font-weight: 700; color: var(--text-color); margin-top: 4px; white-space: nowrap; }
+    .kpi-neg { color: #EF4444; }
+    .kpi-pos { color: #10B981; }
 </style>
 """, unsafe_allow_html=True)
 
