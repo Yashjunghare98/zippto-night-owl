@@ -49,3 +49,41 @@
 - **Where AI helped:** Accelerated schema inspection, Streamlit/Plotly dashboard scaffolding, and Welch's t-test + Holt-Winters forecast implementation.
 - **How I verified it:** Cross-checked every metric in Python (`notebooks/01_pipeline_and_answers.py`) against standalone SQL queries (`sql/answers_12_questions.sql`), audited row counts before and after every cleaning step in `data/m1_audit_log.csv`, and tested the live deployed dashboard in an incognito window.
 - **One place AI was wrong (and how I caught it):** On the initial dataset download step, the AI-suggested PowerShell URL returned a `404 Not Found` because the portal served the updated `v1.1` archive (`zippto_night_owl_v1.1.zip`). Additionally, naively grouping night store costs by `orders` would undercount fixed costs for store-nights with zero orders—explicitly checking `cost_sheet.json` ensured we calculated `16 stores × 56 nights × ₹2,300 = ₹2,060,800`.
+
+---
+
+## M4 Randomization Balance & Novelty Decay Audit
+
+### 1. Randomization Balance Checks (Pre-Experiment Integrity)
+All three validity checks confirm the `free_delivery` (20,339 users) vs. `control` (20,063 users) split was unbiased before launch:
+
+| Balance Check | Statistic | p-value | Verdict |
+| :--- | :--- | :---: | :---: |
+| **Sample Ratio (50/50 SRM)** | `chi2 = 1.8855` (50.34% / 49.66%) | `0.1697` | **PASS** |
+| **City Distribution** | `chi2 = 3.2682` | `0.3521` | **PASS** |
+| **Pre-Launch Day Orders (W1–W8)** | `t = -0.7353` (3.53 vs. 3.56 orders) | `0.4621` | **PASS** |
+
+**City-Level User Allocation:**
+
+| City | Control Users | Free Delivery Users |
+| :--- | :---: | :---: |
+| Bengaluru | 6,800 | 6,999 |
+| Gurugram | 3,665 | 3,599 |
+| Hyderabad | 3,598 | 3,598 |
+| Mumbai | 6,000 | 6,143 |
+
+### 2. Weekly Novelty Effect Check (W9–W16 Delivered Night Orders)
+While the pooled experiment showed a **+14.85%** lift, weekly tracking reveals a clear **novelty decay**:
+
+| Week | Control | Free Delivery | Lift (%) |
+| :---: | :---: | :---: | :---: |
+| **W9** | 1,659 | 2,287 | **+37.85%** |
+| **W10** | 1,649 | 2,117 | **+28.38%** |
+| **W11** | 1,779 | 2,012 | +13.10% |
+| **W12** | 1,652 | 1,908 | +15.50% |
+| **W13** | 1,675 | 1,863 | +11.22% |
+| **W14** | 1,703 | 1,934 | +13.56% |
+| **W15** | 1,711 | 1,856 | +8.47% |
+| **W16** | 1,761 | 1,777 | **+0.91%** |
+
+**Strategic Takeaway:** Do **not** underwrite permanent free night delivery on the pooled **+14.85%** lift. Demand surged in W9–W10 (+28% to +38%) due to promo novelty before tapering to **+0.91% by W16**, while the subsidy directly erodes contribution margin.

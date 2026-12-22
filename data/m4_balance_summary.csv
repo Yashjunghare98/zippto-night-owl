@@ -1,0 +1,4 @@
+Check,Statistic,p_value,Result
+Sample Ratio (50/50),chi2=1.885,0.1697,PASS
+City Distribution,chi2=3.268,0.3521,PASS
+Pre-Launch Day Orders,t=-0.735,0.4621,PASS
