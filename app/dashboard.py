@@ -280,6 +280,8 @@ exp_filter = st.sidebar.multiselect(
     ["free_delivery", "control", "unassigned"],
     default=["free_delivery", "control", "unassigned"]
 )
+min_w = 9 if window_mode.startswith("Since Launch") else 1
+week_range = st.sidebar.slider("Week Range", min_value=min_w, max_value=16, value=(min_w, 16))
 
 # Apply filters
 df = orders[orders["status"] == "DELIVERED"].copy()
@@ -291,6 +293,7 @@ if hour_filter.startswith("Night"):
     df = df[df["is_night"]]
 elif hour_filter.startswith("Day"):
     df = df[~df["is_night"]]
+df = df[(df["week_num"] >= week_range[0]) & (df["week_num"] <= week_range[1])]
 
 # Header
 st.markdown("# 🦉 Zippto Night Owl: Late-Night Unit Economics & Experiment Readout")
@@ -373,6 +376,40 @@ with tab1:
         fig_bar.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=380, margin=dict(t=20, b=20))
         st.plotly_chart(fig_bar, width="stretch")
 
+    st.markdown("#### City-Level Unit Economics Drill-Down")
+    if n_orders:
+        city_grp = df.groupby("city_clean").agg(
+            orders=("order_id", "nunique"),
+            gmv=("gmv", "sum"),
+            aov=("gmv", "mean"),
+            var_margin_sum=("var_margin", "sum"),
+            ontime_pct=("is_on_time", "mean")
+        ).reset_index()
+
+        # Allocate fixed night store cost per city proportionally (0 if Day-only filter)
+        if hour_filter.startswith("Day"):
+            city_grp["fixed_cost"] = 0
+        else:
+            days_in_range = (week_range[1] - week_range[0] + 1) * 7
+            store_counts = stores[stores["night_enabled"]].groupby("city").size().rename("n_stores")
+            city_grp = city_grp.merge(store_counts, left_on="city_clean", right_index=True, how="left").fillna({"n_stores": 0})
+            city_grp["fixed_cost"] = city_grp["n_stores"] * days_in_range * cost_sheet["night_store_cost_per_store_per_night_inr"]
+
+        city_grp["cm_per_order"] = (city_grp["var_margin_sum"] - city_grp["fixed_cost"]) / city_grp["orders"]
+        city_grp["ontime_pct"] = (city_grp["ontime_pct"] * 100).round(1)
+        city_grp["aov"] = city_grp["aov"].round(0)
+        city_grp["cm_per_order"] = city_grp["cm_per_order"].round(2)
+
+        display_cols = city_grp[["city_clean", "orders", "gmv", "aov", "cm_per_order", "ontime_pct"]].rename(columns={
+            "city_clean": "City",
+            "orders": "Delivered Orders",
+            "gmv": "GMV (₹)",
+            "aov": "AOV (₹)",
+            "cm_per_order": "Margin / Order (₹)",
+            "ontime_pct": "On-Time (%)"
+        })
+        st.dataframe(display_cols, width="stretch", hide_index=True)
+
 with tab2:
     st.subheader("Weekly Night Orders: Free Delivery vs. Control (Novelty Check)")
     exp_df = orders[(orders["status"] == "DELIVERED") & (orders["since_launch"]) & (orders["is_night"]) &
@@ -385,6 +422,15 @@ with tab2:
     )
     fig_exp.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", height=400, margin=dict(t=20, b=20))
     st.plotly_chart(fig_exp, width="stretch")
+
+    st.info(
+        "**Novelty Decay Finding:** While the pooled experiment shows a **+14.85% lift**, weekly tracking reveals heavy front-loading—"
+        "surging **+37.85% (W9)** and **+28.38% (W10)** before tapering to **+0.91% by W16**."
+    )
+    balance_path = Path("data/m4_balance_summary.csv")
+    if balance_path.exists():
+        st.markdown("#### Randomization Balance Checks (Pre-Experiment Integrity)")
+        st.dataframe(pd.read_csv(balance_path), width="stretch", hide_index=True)
 
 with tab3:
     c1, c2 = st.columns(2)
