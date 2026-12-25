@@ -21,7 +21,7 @@
 
 ### Key Risks
 - **Night refund rate is 2.2× higher than day (`3.71%` vs. `1.66%`):** Missing/damaged items at night erode margin; fixing fulfillment quality is a fast win.
-- **Novelty vs. sustained lift:** Weekly experiment tracking is required to ensure the `+14.85%` lift persists past week 16 without ongoing subsidies.
+- **Novelty decay vs. sustained lift:** While the pooled experiment shows **+14.85%**, weekly tracking reveals heavy front-loading—surging **+37.85% (W9)** and **+28.38% (W10)** before tapering to **+0.91% by W16**.
 - **Zero-order store-nights:** Keeping low-volume stores open from 00:00–04:00 IST locks in `₹2,300/store/night` regardless of demand.
 
 ---
@@ -45,14 +45,7 @@
 
 ---
 
-## M7: AI Judgment
-- **Where AI helped:** Accelerated schema inspection, Streamlit/Plotly dashboard scaffolding, and Welch's t-test + Holt-Winters forecast implementation.
-- **How I verified it:** Cross-checked every metric in Python (`notebooks/01_pipeline_and_answers.py`) against standalone SQL queries (`sql/answers_12_questions.sql`), audited row counts before and after every cleaning step in `data/m1_audit_log.csv`, and tested the live deployed dashboard in an incognito window.
-- **One place AI was wrong (and how I caught it):** On the initial dataset download step, the AI-suggested PowerShell URL returned a `404 Not Found` because the portal served the updated `v1.1` archive (`zippto_night_owl_v1.1.zip`). Additionally, naively grouping night store costs by `orders` would undercount fixed costs for store-nights with zero orders—explicitly checking `cost_sheet.json` ensured we calculated `16 stores × 56 nights × ₹2,300 = ₹2,060,800`.
-
----
-
-## M4 Randomization Balance & Novelty Decay Audit
+## M4: Randomization Balance & Novelty Decay Audit
 
 ### 1. Randomization Balance Checks (Pre-Experiment Integrity)
 All three validity checks confirm the `free_delivery` (20,339 users) vs. `control` (20,063 users) split was unbiased before launch:
@@ -87,3 +80,10 @@ While the pooled experiment showed a **+14.85%** lift, weekly tracking reveals a
 | **W16** | 1,761 | 1,777 | **+0.91%** |
 
 **Strategic Takeaway:** Do **not** underwrite permanent free night delivery on the pooled **+14.85%** lift. Demand surged in W9–W10 (+28% to +38%) due to promo novelty before tapering to **+0.91% by W16**, while the subsidy directly erodes contribution margin.
+
+---
+
+## M7: AI Judgment
+- **Where AI helped:** Accelerated schema inspection, Streamlit/Plotly dashboard scaffolding, and Welch's t-test + Holt-Winters forecast implementation.
+- **How I verified it:** Cross-checked every metric in Python (`notebooks/01_pipeline_and_answers.py`) against standalone SQL queries (`sql/answers_12_questions.sql`), audited row counts before and after every cleaning step in `data/m1_audit_log.csv`, and tested the live deployed dashboard in an incognito window.
+- **One place AI was wrong (and how I caught it):** On the initial dataset download step, the AI-suggested PowerShell URL returned a `404 Not Found` because the portal served the updated `v1.1` archive (`zippto_night_owl_v1.1.zip`). Additionally, naively grouping night store costs by `orders` would undercount fixed costs for store-nights with zero orders—explicitly checking `cost_sheet.json` ensured we calculated `16 stores × 56 nights × ₹2,300 = ₹2,060,800`.
